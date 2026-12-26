@@ -23,6 +23,7 @@
 #include "sdnative.h"
 #include "crc.h"
 #include "smc.h"
+#include "snesamp.h"
 #include "msu1.h"
 #include "rtc.h"
 #include "sysinfo.h"
@@ -273,12 +274,18 @@ int main(void) {
         STM.pairmode = 0;
     }
     STM.autoboot_enabled = cfg_is_autoboot_enabled();
+#ifdef CONFIG_SNESAMP
+    STM.snesamp = snesamp_supported();
+#endif
     status_load_to_menu();
 
     uint8_t cmd = 0;
     uint64_t btime = 0;
     uint32_t filesize=0;
     uint8_t skin_src, skin_status, old_font;
+#ifdef CONFIG_SNESAMP
+    uint8_t status;
+#endif
     printf("test sram\n");
     while(!sram_reliable()) cli_entrycheck();
     printf("ok\n");
@@ -454,6 +461,24 @@ int main(void) {
           snescmd_writebyte(0xaa, SNESCMD_SNES_CMD);
           cmd=0;
           break;
+#ifdef CONFIG_SNESAMP
+        case SNES_CMD_SNESAMP:
+          /* the ROM lists the music itself, see init() */
+          status = snesamp_request();
+          filesize = 0;
+          if(status == SNESAMP_OK) {
+            filesize = load_rom((uint8_t*)SNESAMP_ROM, SRAM_ROM_ADDR, LOADROM_WITH_SRAM | LOADROM_WITH_RESET | LOADROM_WAIT_SNES);
+            if(filesize) break;
+            status = SNESAMP_NO_ROM;
+            file_res = FR_OK;
+          }
+          sram_writebyte(status, SRAM_SNESAMP_STATUS);
+          snescmd_writebyte(0xaa, SNESCMD_SNES_CMD);
+          /* the loop makes it "ready" again, let the menu see this first */
+          delay_ms(50);
+          cmd=0; /* stay in menu loop */
+          break;
+#endif
         case SNES_CMD_LOAD_SKIN:
           /* load a skin for the menu to apply: the selected one (preview;
              if it can't be used, the configured one again) or the
@@ -522,6 +547,14 @@ int main(void) {
 
     /* clear SNES cmd */
     snes_set_mcu_cmd(0);
+
+#ifdef CONFIG_SNESAMP
+    if(romprops.has_snesamp) {
+      while(!snesamp_loop());
+      prepare_reset();
+      continue;
+    }
+#endif
 
     if(romprops.has_msu1) {
       while(!msu1_loop());

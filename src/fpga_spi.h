@@ -75,6 +75,9 @@
 #define FPGA_CMD_SDDMA_RANGE     (0x60)
 #define FPGA_CMD_READMEM         (0x80)
 #define FPGA_CMD_WRITEMEM        (0x90)
+#define FPGA_CMD_PCMWRITE        (0xb0) /* snesamp core only */
+#define FPGA_CMD_PCMRATE         (0xb1) /* snesamp core only */
+#define FPGA_CMD_PCMSTATUS       (0xb2) /* snesamp core only */
 #define FPGA_CMD_SNESCMD_SETADDR (0xd0)
 #define FPGA_CMD_SNESCMD_READ    (0xd1)
 #define FPGA_CMD_SNESCMD_WRITE   (0xd2)
@@ -109,6 +112,15 @@
 #define FPGA_CMD_ECHO            (0xff)
 
 extern uint16_t current_features;
+
+/* state of the snesamp core's sample FIFO */
+typedef struct {
+  uint8_t silent;       /* paused, and the volume has reached 0 */
+  uint16_t level;       /* stereo frames in the FIFO, up to 4096 */
+  uint8_t underruns;    /* since dac_reset(), like the rest */
+  uint8_t dropped;
+  uint32_t played;
+} pcm_status_t;
 
 void fpga_spi_init(void);
 uint8_t fpga_test(void);
@@ -147,6 +159,9 @@ void fpga_write_snescmd(uint8_t data);
 uint8_t fpga_read_snescmd(void);
 void fpga_write_cheat(uint8_t index, uint32_t code);
 void fpga_set_chipfeat(uint16_t feat);
+void pcm_write(const int16_t *samples, unsigned int frames);
+void pcm_set_rate(uint16_t rate);
+void pcm_get_status(pcm_status_t *status);
 uint8_t fpga_read_config(uint8_t group, uint8_t index);
 void fpga_write_config(uint8_t group, uint8_t index, uint8_t value, uint8_t invmask);
 #endif

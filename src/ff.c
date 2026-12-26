@@ -1691,6 +1691,7 @@ void get_fileinfo (		/* No return code */
 		fno->fsize = LD_DWORD(dir + DIR_FileSize);	/* Size */
 		fno->fdate = LD_WORD(dir + DIR_WrtDate);	/* Date */
 		fno->ftime = LD_WORD(dir + DIR_WrtTime);	/* Time */
+		fno->fclust = ld_clust(dp->fs, dir);		/* sd2snes: start cluster */
 	}
 	*p = 0;		/* Terminate SFN string by a \0 */
 
@@ -2531,6 +2532,35 @@ FRESULT f_open (
 	}
 
 	LEAVE_FF(dj.fs, res);
+}
+
+
+
+
+/*-----------------------------------------------------------------------*/
+/* sd2snes: Open a File Found by f_readdir                               */
+/*-----------------------------------------------------------------------*/
+/* f_open() reads the directory from the start to find the file, which takes
+   long in a large one. For reading only. */
+
+FRESULT f_open_clust (
+	FIL* fp,			/* Pointer to the blank file object */
+	DWORD clust,		/* fclust of its FILINFO */
+	DWORD size			/* fsize of its FILINFO */
+)
+{
+	FATFS* fs = FatFs[0];
+
+
+	if (!fp) return FR_INVALID_OBJECT;
+	mem_set(fp, 0, sizeof *fp);
+	if (!fs) return FR_NOT_ENABLED;
+	fp->flag = FA_READ;
+	fp->sclust = clust;
+	fp->fsize = size;
+	fp->fs = fs;
+	fp->id = fs->id;
+	return validate(fp);
 }
 
 

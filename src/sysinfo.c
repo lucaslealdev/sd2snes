@@ -17,9 +17,12 @@
 #include "usbinterface.h"
 #include "cfg.h"
 #include "sgb.h"
+#include "snesamp.h"
 
 extern snes_status_t STS;
 extern cfg_t CFG;
+
+extern mcu_status_t STM;
 
 static uint32_t sd_tacc_max, sd_tacc_avg;
 
@@ -124,7 +127,13 @@ int write_sysinfo(int sd_measured) {
     sram_addr += 40;
     sd_ok = 1;
   }
+#ifdef CONFIG_SNESAMP
+  len = snprintf(linebuf, sizeof(linebuf), "SNESAMP: %s (RAM: %u)", snesamp_statusname(STM.snesamp), snesamp_free_ram());
+  memset(linebuf+len, 0x20, 40-len);
+  sram_writeblock(linebuf, sram_addr, 40);
+#else
   sram_memset(sram_addr, 40, 0x20);
+#endif
   sram_addr += 40;
   len = snprintf(linebuf, sizeof(linebuf), "CIC state: %s", get_cic_statefriendlyname(get_cic_state()));
   memset(linebuf+len, 0x20, 40-len);

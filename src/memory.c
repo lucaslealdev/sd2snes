@@ -52,6 +52,7 @@ _Static_assert(BOOTROM_EXO_WINDOW <= EXO_WINDOW, "snesboot.h is packed for a lar
 #include "savestate.h"
 #include "sgb.h"
 #include "skinconv.h"
+#include "snesamp.h"
 
 #include <string.h>
 char* hex = "0123456789ABCDEF";
@@ -477,7 +478,7 @@ uint32_t load_rom(uint8_t* filename, uint32_t base_addr, uint8_t flags) {
   }
 
   printf("check MSU...");
-  if(msu1_check(filename)) {
+  if(!romprops.has_snesamp && msu1_check(filename)) {
     romprops.fpga_features |= FEAT_MSU1;
     romprops.has_msu1 = 1;
   } else {
@@ -582,6 +583,9 @@ void init(uint8_t *filename) {
       snescmd_writebyte(RESET_CHECK_BCS, SNESCMD_RESET_CHECK+2);
     }
   }
+#ifdef CONFIG_SNESAMP
+  if(romprops.has_snesamp) snesamp_prepare(filename);
+#endif
   cheat_yaml_load(filename);
 // XXX    cheat_yaml_save(filename);
   cheat_program();

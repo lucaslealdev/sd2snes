@@ -11,11 +11,19 @@
 #include "config.h"
 #include "exodecrunch.h"
 #include "exomem.h"
+#include "sort.h"
 
-extern uint32_t ptrcache[QSORT_MAXELEM];
 _Static_assert(sizeof(ptrcache) >= EXO_WINDOW, "ptrcache is the exomizer window");
 
+#ifdef CONFIG_SNESAMP
+/* The player makes ptrcache larger, which leaves no room in the AHB bank, but
+   the decoder's state fits behind the window. */
+#define exomem_ctx (*(struct exo_decrunch_ctx*)((uint8_t*)ptrcache + EXO_WINDOW))
+_Static_assert(sizeof(ptrcache) >= EXO_WINDOW + sizeof(struct exo_decrunch_ctx),
+               "ptrcache is too small for the decoder's state");
+#else
 static struct exo_decrunch_ctx exomem_ctx IN_AHBRAM;
+#endif
 static const uint8_t *exomem_ptr, *exomem_end;
 static uint8_t exomem_over;   /* read past the data: no end marker, it is corrupt */
 

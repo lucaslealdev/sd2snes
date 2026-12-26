@@ -34,6 +34,7 @@
 #include "fpga.h"
 #include "cfg.h"
 #include "memory.h"
+#include "snesamp.h"
 
 extern cfg_t CFG;
 snes_romprops_t romprops;
@@ -78,6 +79,7 @@ void smc_id(snes_romprops_t* props, uint32_t file_offset) {
   props->has_sa1 = 0;
   props->has_sdd1 = 0;
   props->has_combo = 0;
+  props->has_snesamp = 0;
   props->srambase = 0;
   props->sramsize_bytes = 0;
   props->fpga_features = 0;
@@ -343,6 +345,15 @@ void smc_id(snes_romprops_t* props, uint32_t file_offset) {
   }
 
   props->header_address = hdr_addr[score_idx] - props->offset;
+
+#ifdef CONFIG_SNESAMP
+  if(snesamp_check_rom(props, file_offset)) {
+    props->has_snesamp = 1;
+    props->fpga_conf = FPGA_SNESAMP;
+    /* the player is controlled through the MSU-1 registers */
+    props->fpga_features |= FEAT_MSU1;
+  }
+#endif
 }
 
 uint8_t smc_headerscore(uint32_t addr, snes_header_t* header, uint32_t file_offset) {

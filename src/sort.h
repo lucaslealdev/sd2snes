@@ -3,6 +3,16 @@
 
 #include CONFIG_MCU_H
 
+/* The SNESAMP player has its MP3 decoder here (snesamp.c), which is larger; it
+   never sorts while it plays */
+#ifdef CONFIG_SNESAMP
+#include "mad/mp3.h"
+#define PTRCACHE_SIZE ((sizeof(mp3_work_t) + sizeof(mp3_t) + 3) / 4)
+#else
+#define PTRCACHE_SIZE QSORT_MAXELEM
+#endif
+extern uint32_t ptrcache[PTRCACHE_SIZE];
+
 uint32_t sort_get_elem(uint32_t base, unsigned int index);
 void sort_put_elem(uint32_t base, unsigned int index, uint32_t elem);
 int sort_cmp_idx(uint32_t base, unsigned int index1, unsigned int index2);

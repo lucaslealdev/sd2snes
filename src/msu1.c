@@ -21,7 +21,11 @@
 FIL msudata;
 FIL msuaudio;
 FRESULT msu_res;
+#ifdef CONFIG_SNESAMP
+DWORD msu_cltbl[CLTBL_SIZE]; /* the player's part of ptrcache fills the bank */
+#else
 DWORD msu_cltbl[CLTBL_SIZE] IN_AHBRAM;
+#endif
 DWORD pcm_cltbl[CLTBL_SIZE] IN_AHBRAM;
 UINT msu_audio_bytes_read = MSU_DAC_BUFSIZE / 2;
 UINT msu_data_bytes_read = 1;

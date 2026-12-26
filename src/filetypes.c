@@ -82,6 +82,7 @@ printf("start\n");
           case TYPE_ROM:
           case TYPE_SPC:
           case TYPE_SKIN:
+          case TYPE_AUDIO:
           case TYPE_SUBDIR:
           case TYPE_PARENT:
             /* omit entries with hidden or system attribute */
@@ -173,6 +174,13 @@ SNES_FTYPE determine_filetype(FILINFO fno) {
   if(!strcasecmp(ext+1, "SKIN") || !strcasecmp(ext+1, "THM") || !strcasecmp(ext+1, "BIN")) {
     return TYPE_SKIN;
   }
+#ifdef CONFIG_SNESAMP
+  /* the player also takes the .pcm files of MSU-1 games, but they would only
+     fill the games' folders here */
+  if(!strcasecmp(ext+1, "MP3") || !strcasecmp(ext+1, "WAV")) {
+    return TYPE_AUDIO;
+  }
+#endif
   return TYPE_UNKNOWN;
 }
 

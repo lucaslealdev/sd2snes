@@ -175,6 +175,7 @@ typedef struct {
 	TCHAR*	lfname;			/* Pointer to the LFN buffer */
 	UINT 	lfsize;			/* Size of LFN buffer in TCHAR */
 #endif
+	DWORD	fclust;			/* sd2snes: start cluster, for f_open_clust() */
 } FILINFO;
 
 
@@ -210,6 +211,7 @@ typedef enum {
 /* FatFs module application interface                           */
 
 FRESULT f_open (FIL* fp, const TCHAR* path, BYTE mode);				/* Open or create a file */
+FRESULT f_open_clust (FIL* fp, DWORD clust, DWORD size);			/* sd2snes: open a file found by f_readdir for reading */
 FRESULT f_close (FIL* fp);											/* Close an open file object */
 FRESULT f_read (FIL* fp, void* buff, UINT btr, UINT* br);			/* Read data from a file */
 FRESULT f_write (FIL* fp, const void* buff, UINT btw, UINT* bw);	/* Write data to a file */

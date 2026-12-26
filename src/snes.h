@@ -53,6 +53,7 @@
 #define SNES_CMD_LOAD_AUTOBOOT       (0x1b) /* boot into the stored autoboot ROM */
 #define SNES_CMD_LOAD_SKIN           (0x1c) /* load a skin to SRAM_SKIN_ADDR (source in MCU_PARAM+8) */
 #define SNES_CMD_SET_SKIN            (0x1d) /* select the menu skin and load it (source in MCU_PARAM+8) */
+#define SNES_CMD_SNESAMP             (0x1e) /* play music (folder in MCU_PARAM, file entry or 0 in MCU_PARAM+4) */
 
 #define SNES_CMD_SAVESTATE           (0x40)
 #define SNES_CMD_LOADSTATE           (0x41)
@@ -158,6 +159,7 @@ typedef struct __attribute__ ((__packed__)) _mcu_status {
   uint8_t autoboot_enabled;    /* 1 if an autoboot ROM is configured */
   uint8_t browser_start;       /* where the file browser starts (BROWSER_START_*,
                                   game at SRAM_BROWSER_PATH) */
+  uint8_t snesamp;             /* can the music player run (SNESAMP_*)? */
 } mcu_status_t;
 
 typedef struct __attribute__ ((__packed__)) _snes_status {

@@ -104,6 +104,10 @@ SECTIONS
   /* Default stack starts at end of ram */
   PROVIDE(__stack = ORIGIN(ram) + LENGTH(ram)) ;
 
+  /* The deepest calls (cfg_add_listed_game() from the USB commands) take 3.3 KB;
+     interrupts come on top */
+  ASSERT(__stack - __heap_start >= 4096, "Not enough RAM left for the stack")
+
 
   /* Everyone seems to copy the stuff below straight from somewhere else, so I'll do that too */
 

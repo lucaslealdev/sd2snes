@@ -84,6 +84,10 @@ SRC += memory.c filetypes.c faulthandler.c sort.c crc32.c cic.c
 SRC += cli.c ymodem.c msu1.c crc16.c sysinfo.c exodecrunch.c exomem.c
 SRC += cfg.c cheat.c yaml.c savestate.c sgb.c hwinfo.c skinconv.c
 
+ifeq ($(strip $(CONFIG_SNESAMP)),y)
+  SRC += snesamp.c snesamp_tag.c snesamp_bars.c mad/mp3.c mad/layer3.c mad/synth.c mad/bit.c mad/huffman.c
+endif
+
 SRC += usbdesc.c usbcore.c usbuser.c cdcuser.c usbinterface.c
 
 # List Assembler source files here.
