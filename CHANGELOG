@@ -5,6 +5,16 @@ Unreleased
          longer reads the CIC state every 250 ms (about 10 ms)
  * [All] Mk.II, Pro Rev.A-C: faster MCU reads of SNES memory (such as USB
          GET): the SPI read loops no longer straddle flash accelerator lines
+ * [Pro] SNESAMP: music player for the folder you are in, started from the main
+         menu or by selecting a file. The cartridge decodes the music and plays
+         it through its own DAC.
+         - MP3, WAV (16 bit) and MSU-1 .pcm; the browser shows MP3 and WAV
+         - Playlist of up to 99 tracks with titles from ID3v2 tags, sorted with
+           numbers as numbers (2 before 10)
+         - Seek, repeat, shuffle, volume, spectrum display
+         - Needs fpga_snesamp.bi3 and snesamp.bin in the sd2snes folder; System
+           Information tells whether it can run. USB is off while it plays.
+         - Not tested on Rev.D yet
  * fixes:
    - [All] USB: fix VGET and VPUT with fewer than 8 regions taking bytes
            64-67 of the command buffer, past the 64-byte command, for a 9th
