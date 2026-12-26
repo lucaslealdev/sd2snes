@@ -52,6 +52,7 @@ IRQCODE_MAX     = $40           ; irqcode_ram in data.asm
         .include "savestate.asm"
         .include "near.asm"
         .include "cheat.asm"
+        .include "snesamp.asm"
         .include "skin.asm"
         .include "charset.asm"
 

@@ -22,6 +22,7 @@ menu_enttab_mm:
 ; ENTRIES
   .menu_func text_mm_last, select_last_file, mdesc_mm_last
   .menu_func text_mm_favorites, select_favorite_file, mdesc_mm_favorites
+  .menu_func mtext_mm_snesamp, snesamp_menu_play, mdesc_mm_snesamp, mfunc_isenabled_snesamp
   .menu_func mtext_mm_sysinfo, show_sysinfo, mdesc_mm_sysinfo
   .menu_submenu mtext_mm_cfg, menu_enttab_cfg, mdesc_mm_cfg
   .menu_end
@@ -256,6 +257,13 @@ mfunc_isenabled_scic:
   and @l ST_PAIRMODE
   eor #$ff
   ror
+  rtl
+
+; only this value: an older firmware doesn't write ST_SNESAMP
+mfunc_isenabled_snesamp:
+  lda @l ST_SNESAMP
+  eor #SNESAMP_OK
+  cmp #$01
   rtl
 
 mfunc_isenabled_autosave:

@@ -76,6 +76,7 @@ FILESEL_CWD                 = $FF0000
 CFG_ADDR                    = $FF0100
 BROWSER_PATH                = $FF0200   ; path of the last game, for ST_BROWSER_START (MCU, read-only)
 SKIN_STATUS                 = $FF0E00   ; result of CMD_LOAD_SKIN/CMD_SET_SKIN
+SNESAMP_STATUS              = $FF0E10   ; why CMD_SNESAMP was refused
 CHEAT_STATUS                = $FF0F00   ; result of CMD_LOAD_CHT/CMD_SAVE_CHT
 CHEAT_ROMNAME               = $FF0F01   ; file name for the cheat window title
 ST_MCU_ADDR                 = $FF1100
@@ -114,6 +115,7 @@ CMD_CLR_AUTOBOOT_ROM        = $1a       ; clear autoboot ROM setting
 CMD_LOAD_AUTOBOOT           = $1b       ; trigger autoboot at cold boot
 CMD_LOAD_SKIN               = $1c       ; load a skin to SKIN_ADDR (source in MCU_PARAM+8)
 CMD_SET_SKIN                = $1d       ; select the skin and load it (source in MCU_PARAM+8)
+CMD_SNESAMP                 = $1e       ; play music (folder in MCU_PARAM, file entry or 0 in MCU_PARAM+4)
 CMD_SAVESTATE               = $40
 CMD_LOADSTATE               = $41
 CMD_MCU_RDY                 = $55
@@ -138,6 +140,12 @@ CHEAT_STATUS_ERR            = $01
 SKIN_STATUS_OK              = $00
 SKIN_STATUS_ERR_READ        = $01       ; the file could not be read
 SKIN_STATUS_ERR_FORMAT      = $02       ; no skin, or a menu ROM of an unknown version
+; values of ST_SNESAMP (can the music player run?) and SNESAMP_STATUS
+SNESAMP_OK                  = $a5       ; (no value that an older firmware leaves)
+SNESAMP_NO_RAM              = $01
+SNESAMP_NO_CORE             = $02
+SNESAMP_NO_ROM              = $03
+SNESAMP_NO_MUSIC            = $04
 
 ; cheat records at CHEAT_ADDR (cheat_record_t in src/cheat.h)
 CHEAT_REC_FLAGS             = 0         ; bit 7: enabled
@@ -220,6 +228,7 @@ ST_PAIRMODE                 = ST_MCU_ADDR+$0002
 ST_NUM_FAVORITE_GAMES       = ST_MCU_ADDR+$0003
 ST_AUTOBOOT_ENABLED         = ST_MCU_ADDR+$0004
 ST_BROWSER_START            = ST_MCU_ADDR+$0005
+ST_SNESAMP                  = ST_MCU_ADDR+$0006
 
 ; where the file browser starts (ST_BROWSER_START, CFG_BROWSER_START_*)
 BROWSER_START_ROOT          = $00       ; top of the root folder
@@ -256,6 +265,7 @@ TYPE_SPC                    = $03
 TYPE_IPS                    = $04
 TYPE_CHT                    = $05
 TYPE_SKIN                   = $06
+TYPE_AUDIO                  = $07
 TYPE_SUBDIR                 = $40
 TYPE_PARENT                 = $80
 

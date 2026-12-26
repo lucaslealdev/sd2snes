@@ -71,6 +71,7 @@ text_mm_file:                     .text "File Browser", 0
 text_mm_last:                     .text "Recent Games", 0
 text_mm_favorites:                .text "Favorite Games", 0
 mtext_mm_cfg:                     .text "Configuration", 0
+mtext_mm_snesamp:                 .text "SNESAMP", 0
 mtext_mm_sysinfo:                 .text "System Information", 0
 mtext_cfg_time:                   .text "Set Clock", 0
 mtext_cfg_bsx:                    .text "BS-X Settings", 0
@@ -133,6 +134,7 @@ mtext_chip_msu1_volume_boost:     .text "MSU-1 volume boost", 0
 mdesc_mm_last:                    .text "Show up to 10 most recently played games", 0
 mdesc_mm_favorites:               .text "Show up to 10 favorite games", 0
 mdesc_mm_cfg:                     .text "Configure the sd2snes", 0
+mdesc_mm_snesamp:                 .text "Play the music in the current folder", 0
 mdesc_mm_sysinfo:                 .text "Info about FW version, SD Card, SNES, CIC…", 0
 mdesc_cfg_time:                   .text "Set the date and time", 0
 mdesc_cfg_bsx:                    .text "BS-X/Satellaview specific settings", 0
@@ -364,6 +366,11 @@ text_cheat_msg_full:        .text "Maximum number of cheats reached", 0
 text_cheat_msg_codes:       .text "Maximum number of codes reached", 0
 text_cheat_msg_digits:      .text "Please enter all 8 digits", 0
 text_cheat_msg_namefull:    .text "The name can't get any longer", 0
+text_snesamp_no_music:      .text "No music in this folder.", 0
+text_snesamp_no_core:       .text "Missing: /sd2snes/fpga_snesamp.bi3", 0
+text_snesamp_no_rom:        .text "Missing: /sd2snes/snesamp.bin", 0
+text_snesamp_no_support:    .text "Not supported by cart or firmware.", 0
+text_snesamp_no_ram:        .text "Not enough memory for the player.", 0
 text_cheat_err_load:        .text "Could not read the cheat file.", 0
 text_cheat_err_save:        .text "Could not save the cheat file.", 0
 text_cheat_new_name:        .text "New Cheat ", 0

@@ -539,7 +539,9 @@ Frame .block
   beq +
   lda #$01      ; different color for dirs
   bra dirent_type_cont
-+ cmp #TYPE_SPC ; SPC, skin -> palette 2
++ cmp #TYPE_SPC ; SPC, music, skin -> palette 2
+  beq dirent_type_pal2
+  cmp #TYPE_AUDIO
   beq dirent_type_pal2
   cmp #TYPE_SKIN
   bne +
@@ -876,8 +878,14 @@ select_item:
   beq sel_is_parent
   cmp #TYPE_SKIN
   beq sel_is_skin
+  cmp #TYPE_AUDIO
+  beq sel_is_audio
 select_item_cont:
   rts
+sel_is_audio:
+  jsr ctx_set_param
+  jsr snesamp_start
+  bra select_item_cont
 sel_is_skin:
   jsr open_context_menu         ; preview or use
   bra select_item_cont
@@ -1914,8 +1922,13 @@ filesel_request_filelist:
 ; MCU_PARAM+8: the types to list
   rep #$20
   .al
-  ldx #$0000                    ; file browser: all
-  lda wram(skin_dir_depth)
+  ldx #$0000                    ; file browser: all, music only if it can be
+  lda @l ST_SNESAMP             ; played
+  and #$00ff
+  eor #SNESAMP_OK
+  beq +
+  inx
++ lda wram(skin_dir_depth)
   beq +
   ldx #filesel_types_skin - filesel_types
   cmp wram(dirlog_idx)
@@ -1957,6 +1970,7 @@ filesel_request_filelist_wait_mcu:
 
 ; file types for CMD_READDIR (filesel_request_filelist), NUL-terminated
 filesel_types:
+  .byte TYPE_AUDIO
   .byte TYPE_PARENT, TYPE_SUBDIR, TYPE_ROM, TYPE_SPC, TYPE_SKIN, 0
 filesel_types_skin_sub:         ; skin chooser, below the skins folder
   .byte TYPE_PARENT
